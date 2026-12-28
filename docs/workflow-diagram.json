@@ -1,0 +1,271 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "job-hunt-agent-kit Workflow",
+    "locale": "en",
+    "output": "workflow-diagram.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "You"
+        },
+        "backend": {
+          "label": "Agent step"
+        },
+        "database": {
+          "label": "Tracking records"
+        },
+        "external": {
+          "label": "Job boards"
+        },
+        "security": {
+          "label": "Skipped"
+        }
+      }
+    },
+    "feedback_links": false
+  },
+  "lanes": [
+    {
+      "id": "sources",
+      "label": "Job Sources"
+    },
+    {
+      "id": "agent",
+      "label": "Agent"
+    },
+    {
+      "id": "you",
+      "label": "You"
+    },
+    {
+      "id": "records",
+      "label": "Tracking Records"
+    },
+    {
+      "id": "skipped",
+      "label": "Skipped",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "discover",
+      "label": "1 · Scan + dedupe",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "evaluate",
+      "label": "2 · Match + gaps",
+      "fromCol": 2,
+      "toCol": 2
+    },
+    {
+      "id": "prepare",
+      "label": "3 · Tailor + review",
+      "fromCol": 3,
+      "toCol": 4
+    },
+    {
+      "id": "remember",
+      "label": "4 · Track",
+      "fromCol": 5,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "scan",
+    "dedup",
+    "match",
+    "tailor",
+    "review",
+    "track"
+  ],
+  "nodes": [
+    {
+      "id": "boards",
+      "lane": "sources",
+      "col": 0,
+      "type": "external",
+      "icon": "globe",
+      "label": "Job Boards",
+      "sublabel": "LinkedIn · ITviec",
+      "tag": "JobsGo · TopCV · jobfit"
+    },
+    {
+      "id": "scan",
+      "lane": "agent",
+      "col": 0,
+      "type": "backend",
+      "icon": "search",
+      "label": "1. Daily Multi-Board Scan",
+      "sublabel": "9:00 local · new postings",
+      "tag": "daily routine"
+    },
+    {
+      "id": "dedup",
+      "lane": "agent",
+      "col": 1,
+      "type": "backend",
+      "icon": "filter",
+      "label": "Deduplication Gate",
+      "sublabel": "check_duplicate.py",
+      "tag": "applied.jsonl + Issues"
+    },
+    {
+      "id": "match",
+      "lane": "agent",
+      "col": 2,
+      "type": "backend",
+      "icon": "chart",
+      "label": "2. CV ⇄ JD Match & Gaps",
+      "sublabel": "0–100 weighted rubric",
+      "tag": "ATS keywords · missing skills"
+    },
+    {
+      "id": "tailor",
+      "lane": "agent",
+      "col": 3,
+      "type": "backend",
+      "icon": "edit",
+      "label": "3. Humanizer Tailoring",
+      "sublabel": "humanizer tone rules",
+      "tag": "no fabricated experience"
+    },
+    {
+      "id": "review",
+      "lane": "you",
+      "col": 4,
+      "type": "frontend",
+      "icon": "person",
+      "label": "Review & Approval",
+      "sublabel": "Drafts for emails + messages",
+      "tag": "human-in-the-loop"
+    },
+    {
+      "id": "track",
+      "lane": "records",
+      "col": 5,
+      "type": "database",
+      "icon": "database",
+      "label": "4. Track & Remember",
+      "sublabel": "applied.jsonl · jobs/<company>.md",
+      "tag": "GitHub Issues by stage"
+    },
+    {
+      "id": "skip_dup",
+      "lane": "skipped",
+      "col": 1,
+      "type": "security",
+      "icon": "stop",
+      "label": "Skip",
+      "sublabel": "Already applied or rejected"
+    },
+    {
+      "id": "skip_weak",
+      "lane": "skipped",
+      "col": 2,
+      "type": "security",
+      "icon": "stop",
+      "label": "Skip",
+      "sublabel": "Weak fit, recorded as skipped"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_boards",
+      "from": "boards",
+      "to": "scan",
+      "label": "new postings"
+    },
+    {
+      "id": "e_scan",
+      "from": "scan",
+      "to": "dedup",
+      "label": "candidates",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e_dedup",
+      "from": "dedup",
+      "to": "match",
+      "label": "not seen before",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e_match",
+      "from": "match",
+      "to": "tailor",
+      "label": "strong fit",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e_tailor",
+      "from": "tailor",
+      "to": "review",
+      "label": "drafts",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e_review",
+      "from": "review",
+      "to": "track",
+      "label": "approved",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e_dup",
+      "from": "dedup",
+      "to": "skip_dup",
+      "label": "already handled",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "id": "e_weak",
+      "from": "match",
+      "to": "skip_weak",
+      "label": "weak fit",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "id": "e_memory",
+      "from": "track",
+      "to": "dedup",
+      "label": "checked on next scan",
+      "variant": "dashed",
+      "role": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Outputs of Stage 3",
+      "items": [
+        "ATS-friendly HTML/PDF CV",
+        "Cover letter",
+        "Self-introduction and recruiter message"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Issue stages",
+      "items": [
+        "shortlisted → cv-ready → applied → interview → offer",
+        "Every applied or skipped job is recorded right away"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Human approval",
+      "items": [
+        "External emails and recruiter messages stay drafts until you send them",
+        "Repo updates wait for your go-ahead before pushing"
+      ]
+    }
+  ]
+}

@@ -8,6 +8,13 @@ The agent chats with you in whatever language you prefer (Vietnamese, English, o
 
 ## The workflow
 
+[![job-hunt-agent-kit workflow: daily scan, deduplication gate, CV–JD match and gap analysis, humanizer tailoring, review and approval, tracking](docs/assets/workflow-diagram.svg)](docs/workflow-diagram.html)
+
+Diagram drawn with [Archify](https://github.com/tt-a1i/archify). Click it to open the [interactive version](docs/workflow-diagram.html), or see the [diagram source](docs/workflow-diagram.json).
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
     A["1. Daily scan<br/>LinkedIn, ITviec, JobsGo, TopCV<br/>(+ optional jobfit crawler)"] --> D{"Already in<br/>applied.jsonl<br/>or Issues?"}
@@ -19,6 +26,8 @@ flowchart LR
     R --> T["4. Track<br/>applied.jsonl + GitHub Issues<br/>shortlisted → cv-ready → applied<br/>→ interview → offer"]
     T -.-> D
 ```
+
+</details>
 
 ### Stage 1: Daily job scan
 
@@ -65,7 +74,10 @@ job-hunt-agent-kit/
 ├── AGENTS.md                     # Instructions the agent reads first
 ├── README.md
 ├── docs/
-│   └── setup.md                  # Private repo, labels, PDF export, scoring, routine
+│   ├── setup.md                  # Private repo, labels, PDF export, scoring, routine
+│   ├── workflow-diagram.html     # Interactive workflow diagram (Archify)
+│   ├── workflow-diagram.json     # Archify source for the diagram
+│   └── assets/workflow-diagram.svg
 ├── prompts/
 │   ├── daily-job-scan.md
 │   └── tailor-cv-and-outreach.md
