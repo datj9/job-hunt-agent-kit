@@ -1,0 +1,33 @@
+# Personal job-search data. Keep it out of any public copy of this kit.
+# In your PRIVATE tracking repo, remove these lines so your records are committed.
+profile.md
+base-cv/
+jobs/
+applications/
+applied.jsonl
+*.pdf
+*.docx
+
+# Secrets and local config
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+token*.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node (only if you add tooling)
+node_modules/
+
+# OS and editor junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

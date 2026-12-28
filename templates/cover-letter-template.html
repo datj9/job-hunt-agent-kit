@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alex Tran - Cover Letter - Acme Cloud</title>
+  <!--
+    Cover letter template matching cv-template.html.
+    Print to PDF the same way as the CV:
+        google-chrome --headless --disable-gpu --no-pdf-header-footer \
+          --print-to-pdf=Alex_Tran_Acme_Cloud_Senior_Fullstack_Engineer_Cover_Letter.pdf cover-letter-template.html
+    All content below is fictional placeholder data.
+  -->
+  <style>
+    @page { size: A4; margin: 20mm 20mm; }
+
+    :root {
+      --text: #1f2328;
+      --muted: #57606a;
+      --accent: #1f4e79;
+      --rule: #d0d7de;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      font-family: "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+      font-size: 11pt;
+      line-height: 1.55;
+    }
+
+    main {
+      max-width: 170mm;
+      margin: 0 auto;
+      padding: 20mm;
+      background: #fff;
+    }
+
+    @media print {
+      main { max-width: none; padding: 0; }
+      a { color: inherit; text-decoration: none; }
+    }
+
+    header {
+      margin-bottom: 22px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    h1 {
+      margin: 0 0 2px;
+      font-size: 20pt;
+      color: var(--accent);
+    }
+
+    .contact { margin: 0; font-size: 9.5pt; color: var(--muted); }
+    .contact span + span::before { content: " | "; color: var(--rule); }
+
+    .date, .recipient { margin: 0 0 14px; }
+    .recipient p { margin: 0; }
+
+    p { margin: 0 0 12px; }
+
+    .closing { margin-top: 20px; }
+    .closing p { margin: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Alex Tran</h1>
+      <p class="contact">
+        <span>Ho Chi Minh City, Vietnam</span>
+        <span>alex@example.com</span>
+        <span>+84 00 000 0000</span>
+        <span><a href="https://github.com/example">github.com/example</a></span>
+      </p>
+    </header>
+
+    <p class="date">December 28, 2026</p>
+
+    <div class="recipient">
+      <p>Hiring Team</p>
+      <p>Acme Cloud</p>
+    </div>
+
+    <p>Dear Hiring Team,</p>
+
+    <p>
+      I'm applying for the Senior Fullstack Engineer role on the Acme Cloud billing platform team.
+      For the last three years I've worked on billing software at Example Software Co., where I led the
+      rewrite of our billing dashboard from jQuery to Next.js.
+    </p>
+
+    <p>
+      Your posting mentions reconciling usage records against invoices. I built a nightly reconciliation
+      service in NestJS and PostgreSQL that matches bank transactions to invoices, and I spent a fair amount
+      of time getting the edge cases around partial payments right. The dashboard rewrite also cut page load
+      time from 4.1 s to 1.3 s, which the finance team noticed right away.
+    </p>
+
+    <p>
+      I also moved our deployments to GitHub Actions and Docker on AWS ECS, and I review code for two junior
+      engineers. I'd be glad to bring that experience to a team that owns billing end to end.
+    </p>
+
+    <p>Thank you for your time. I'm happy to talk whenever suits you.</p>
+
+    <div class="closing">
+      <p>Best regards,</p>
+      <p>Alex Tran</p>
+    </div>
+  </main>
+</body>
+</html>
