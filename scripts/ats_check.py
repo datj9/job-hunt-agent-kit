@@ -71,9 +71,10 @@ def extract_text(pdf):
     return unicodedata.normalize("NFC", out.stdout)
 
 
+PAGE_NUMBER_RE = r"(?:(?:page|trang)\s+\d+(?:\s*(?:of|/)\s*\d+)?|\d{1,2}\s*/\s*\d{1,2})"
 PAGE_MARK_RE = re.compile(
-    r"file://|\bpage\s+\d+(\s+of\s+\d+)?\b|(?<![\w/.-])\d{1,2}\s*/\s*\d{1,2}(?![\w/.-])"
-    r"|\btrang\s+\d+\b|^\d{1,2}/\d{1,2}/\d{2,4},?\s+\d{1,2}:\d{2}",
+    r"file://|^" + PAGE_NUMBER_RE + r"$|\s{3,}" + PAGE_NUMBER_RE + r"$"
+    r"|^\d{1,2}/\d{1,2}/\d{2,4},?\s+\d{1,2}:\d{2}",
     re.I)
 
 
@@ -88,7 +89,7 @@ def clean_lines_and_markers(text):
             st = line.strip()
             is_page = bool(re.match(r"^page\s+\d+(\s+of\s+\d+)?$", st, re.I)
                            or re.search(r"\s{3,}page\s+\d+\s+of\s+\d+\s*$", line, re.I))
-            if (i in edges and PAGE_MARK_RE.search(st)) or is_page:
+            if not BULLET_RE.match(line) and ((i in edges and PAGE_MARK_RE.search(st)) or is_page):
                 markers.append(st)
                 continue
             lines.append(line)
@@ -270,7 +271,7 @@ TECH_NUMBER_RE = re.compile(
 def quantified(bullet):
     """Count standalone quantities, not digits inside product names or versions."""
     text = TECH_NUMBER_RE.sub(" ", bullet)
-    return bool(re.search(r"(?<![\w.])\d+(?:[.,]\d+)*(?:%|x|×|k|m)?(?!\w)", text, re.I))
+    return bool(re.search(r"(?<![\w.])\d+(?:[.,]\d+)*(?:%|x|×|k|ms|min|kb|mb|gb|tb|m|s|h|bn|b|rps|qps)?(?!\w)", text, re.I))
 
 
 def check_quantified(roles):
@@ -404,7 +405,7 @@ def inspect_layout(html_path, text):
 def placeholders(text, title=""):
     combined = text + "\n" + title
     found = []
-    for pat in (r"\bAlex Tran\b", r"\bexample\.(?:com|org|net)\b", r"/(?:in/)?example\b",
+    for pat in (r"\bexample\.(?:com|org|net)\b", r"/(?:in/)?example(?![\w-])",
                 r"\bExample Software Co\b", r"\bSample Digital Agency\b", r"\bExample University\b",
                 r"\[(?:your|insert)[^\]]*\]"):
         for m in re.finditer(pat, combined, re.I):
@@ -418,6 +419,17 @@ def placeholders(text, title=""):
             rest = digits[1:]
         if len(rest) >= 7 and set(rest) == {"0"}:
             found.append(m.group(0).strip())
+    name = re.search(r"\bAlex Tran\b", combined, re.I)
+    if name:
+        # The template's sample name is also a real person's name. Accept it when
+        # the contact details have been replaced with real ones.
+        contacts = re.findall(
+            r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+            r"|(?:linkedin\.com/in/|github\.com/)[\w.-]+", combined, re.I)
+        fake = [c for c in contacts if re.search(
+            r"\bexample\.(?:com|org|net)\b|^github\.com/example$|^linkedin\.com/in/example$", c, re.I)]
+        if not contacts or fake:
+            found.insert(0, name.group(0))
     return found
 
 
@@ -491,6 +503,9 @@ AMBIGUOUS = {
     "rest": ("REST", r"of"),
     "express": ("Express", r"your|yourself|yourselves|our|their|my|his|her|ideas|opinions|interest|thoughts|views"),
     "swift": ("Swift", r"feedback|responses?|actions?|delivery|resolution|decisions?|adoption|communication|replies|support|progress|recovery|changes?"),
+    "react": ("React", r"(?!)"),
+    "notion": ("Notion", r"(?!)"),
+    "helm": ("Helm", r"(?!)"),
 }
 
 
@@ -534,7 +549,7 @@ def find_term(haystack, term):
         ambiguous = AMBIGUOUS[low]
         pat = re.escape(ambiguous[0])
         flag = 0
-    elif low.startswith("rest ") or low.startswith("restful"):
+    elif low.startswith("rest "):
         flag = 0
         # Allow any case for the words after REST, but keep REST uppercase.
         suffix = t[4:]
@@ -546,8 +561,26 @@ def find_term(haystack, term):
             following = re.match(r"\s+([\w-]+)", h[m.end():])
             if following and re.fullmatch(ambiguous[1], following.group(1), re.I):
                 continue
+        preceding, rest = h[:m.start()], h[m.end():]
+        if low == "go" and re.match(r"[-\u2010-\u2015]", rest):
+            continue
+        if low == "make":
+            before_list = re.search(r"(?:[,;/|]\s*|\b(?:and|or|và|hoặc)\s+)$", preceding, re.I)
+            after_list = re.match(r"\s*(?:[,;/|]|\b(?:and|or|và|hoặc)\b)", rest, re.I)
+            if not (before_list or after_list):
+                continue
+            # "Make architectural decisions, ..." is not a tool list.
+            if not before_list and re.match(r"\s+[a-z]", rest) and not re.match(r"\s+(?:and|or|và|hoặc)\b", rest):
+                continue
         return m
     return None
+
+
+JD_METADATA_LABELS = "|".join([
+    "Company", "Role", "URL", "Source", "Location", "Salary", "Posted", "Closes",
+    "Language", "Saved", "Full JD", "Education", "Experience", "Type", "Apply",
+    "Age", "Headcount", "Posting status", "Other listing", "Meaning of harness", r'Meaning of "[^"]+"',
+])
 
 
 def jd_body(jd_text):
@@ -570,11 +603,10 @@ def jd_body(jd_text):
         if not line.strip():
             i += 1
             continue
-        is_list = bool(re.match(r"^\s*[-*+]\s+", line))
-        bold_label = bool(re.match(r"^\s*[-*+]\s+\*\*[^*]+?(?::\*\*|\*\*:)", line))
-        plain_label = bool(re.match(
-            r"^\s*[-*+]\s+(?:Company|Role|URL|Source|Location|Salary|Posted|Closes|Language|Saved)\s*:", line, re.I))
-        if is_list and (bold_label or plain_label):
+        is_metadata = bool(re.match(
+            r"^\s*[-*+]\s+(?:\*\*)?(?:" + JD_METADATA_LABELS + r")(?:\*\*\s*:|\s*:\s*\*\*|\s*:)",
+            line, re.I))
+        if is_metadata:
             in_metadata = True
             i += 1
             continue
@@ -812,7 +844,11 @@ def run(args, html_path, extra):
     left = placeholders(text + "\n" + links, html_title + "\n" + pdf_title)
     add("no leftover template data", 8, 0.0 if left else 1.0,
         ("replace with real data: " + ", ".join(left)) if left else "none", required=True)
-    add("no hidden text", 6, 0.0 if hidden else 1.0, "; ".join(hidden) if hidden else "none", required=True)
+    if html_path:
+        add("no hidden text", 6, 0.0 if hidden else 1.0, "; ".join(hidden) if hidden else "none", required=True)
+    else:
+        results.append({"rule": "no hidden text", "weight": 0, "fraction": 0.0, "status": "SKIPPED",
+                        "required": False, "detail": "not checked: no source HTML; pass --html to check it"})
 
     size = os.path.getsize(args.pdf)
     limits = []
@@ -826,6 +862,7 @@ def run(args, html_path, extra):
         "; ".join(limits) if limits else f"{pages} page(s), {size / 1000:.0f} KB", required=True)
 
     kw = None
+    warnings = []
     if args.jd or extra:
         jd_text = ""
         if args.jd:
@@ -840,6 +877,10 @@ def run(args, html_path, extra):
             matched, alias_only, missing_kw = match_keywords("\n".join(lines), kws, jd_text)
             cov = (len(matched) + 0.5 * len(alias_only)) / len(kws)
             kw = {"coverage": round(cov, 3), "matched": matched, "alias_only": alias_only, "missing": missing_kw}
+            if cov < 0.50:
+                warnings.append(
+                    f"Low JD keyword coverage ({cov:.0%}). An ATS format pass does not mean this CV matches the job. "
+                    "Review the missing keywords and add only those that truthfully describe the user's experience.")
             add("JD keyword coverage", 12, cov,
                 f"{len(matched)}/{len(kws)} exact, {len(alias_only)} alias only ({cov:.0%})")
 
@@ -850,12 +891,14 @@ def run(args, html_path, extra):
 
     if args.json:
         print(json.dumps({"pdf": args.pdf, "score": score, "pass": ok, "failed_required": failed,
-                          "rules": results, "keywords": kw}, indent=2, ensure_ascii=False))
+                          "rules": results, "keywords": kw, "warnings": warnings}, indent=2, ensure_ascii=False))
     else:
         print(f"ATS check: {args.pdf}")
         print(f"Score: {score}/100  ({'PASS' if ok else 'FAIL'}; target >= {PASS_SCORE} and all required rules pass)")
         if failed:
             print("Required rules failing: " + ", ".join(failed))
+        for warning in warnings:
+            print("WARNING: " + warning)
         print()
         for r in results:
             pts = r["weight"] * r["fraction"]

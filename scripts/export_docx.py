@@ -89,6 +89,11 @@ class CVParser(HTMLParser):
     def handle_data(self, data):
         if self.in_title:
             self.title += data
+        if self.in_body and self.current is None and data.strip():
+            snippet = " ".join(data.split())[:60]
+            raise ValueError(
+                f"text outside a supported block would be lost: '{snippet}'. "
+                "Put it inside h1, h2, h3, p, or li.")
         if self.in_body and self.current is not None:
             self.current["runs"].append({
                 "text": data,

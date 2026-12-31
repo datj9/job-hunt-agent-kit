@@ -180,7 +180,9 @@ Developer, Contoso Ltd | Jan 2020 – Dec 2022
         ):
             self.assertFalse(ats.quantified(text), text)
         for text in ("Built APIs for 14 services.", "Handled ~100 reports/day.",
-                     "Cut load time by 30%.", "Moved S3 data for 7 teams.", "Saved $1,200 per month."):
+                     "Cut load time by 30%.", "Moved S3 data for 7 teams.", "Saved $1,200 per month.",
+                     "Reduced p95 latency from 800ms to 200ms.", "Stored 50GB.", "Migrated 2TB.",
+                     "Cut the job to 12min.", "Processed $3B in payments.", "Handled 500rps."):
             self.assertTrue(ats.quantified(text), text)
 
 
@@ -240,6 +242,26 @@ class KeywordTests(TempCase):
         self.assertGreaterEqual(result["score"], 85)
         self.assertEqual(code, 0)
         self.assertEqual(result["keywords"]["missing"], ["Kafka"])
+
+
+    def test_more_ambiguous_words_and_restful(self):
+        jd = "Make architectural decisions. Go-to-market experience. React to changing priorities. react to feedback. A notion of ownership. Take the helm."
+        kws = ats.jd_keywords(jd)
+        for term in ("Make", "Go", "Notion", "Helm"):
+            self.assertNotIn(term, kws)
+        self.assertEqual(ats.jd_keywords("Able to react to changing priorities and explain the notion of ownership; take the helm."), [])
+        self.assertEqual(ats.jd_keywords("Go-to-market experience with Python"), ["Python"])
+        self.assertEqual(ats.jd_keywords("React, Notion, Helm"), ["React", "Notion", "Helm"])
+        self.assertEqual(ats.jd_keywords("Tools: n8n, Zapier, Make, or similar"), ["n8n", "Zapier", "Make"])
+        self.assertEqual(ats.jd_keywords("Use Zapier and Make."), ["Zapier", "Make"])
+        self.assertEqual(ats.jd_keywords("Restful APIs"), ["RESTful", "APIs"])
+
+    def test_only_known_metadata_labels_are_removed(self):
+        jd = "# Job\n\n- **Must have:** Python, Go, Kafka\n"
+        self.assertEqual(ats.jd_keywords(jd), ["Python", "Go", "Kafka"])
+        jd = ("# Job\n\n- **Company:** Acme Cloud\n- **Source**: Docker\n"
+              "- **Meaning of \"harness\":** Rust\n\n- **Must have:** Python\n")
+        self.assertEqual(ats.jd_keywords(jd), ["Python"])
 
 
 class GateTests(TempCase):
@@ -338,6 +360,57 @@ class GateTests(TempCase):
         self.assertIn("<w:numPr>", xml)
         self.assertNotIn("<w:tbl>", xml)
         self.assertIn("mailto:linh@mail.test", links)
+
+
+    def test_page_edges_keep_content(self):
+        for line in (
+            "• Provided 24/7 on-call support for the payment platform.",
+            "Provided 24/7 on-call support for the payment platform.",
+            "9/10 satisfaction score",
+            "Ranked on page 1 of Google",
+        ):
+            with self.subTest(line=line):
+                lines, markers = ats.clean_lines_and_markers(line + "\nMiddle\n" + line)
+                self.assertEqual(markers, [])
+                self.assertEqual(lines[0], line)
+                self.assertEqual(lines[-1], line)
+        for footer in ("1/2", "Page 2", "Page 2 of 2", "Dat Nguyen     1/2",
+                       "file:///tmp/cv.html     1/2",
+                       "12/31/26, 11:03 AM     Linh Pham - CV"):
+            with self.subTest(footer=footer):
+                _, markers = ats.clean_lines_and_markers("Linh Pham\n" + footer)
+                self.assertEqual(markers, [footer])
+
+    def test_hidden_text_skipped_without_html(self):
+        _, result = self.run_text()
+        rule = self.rule(result, "no hidden text")
+        self.assertEqual(rule["status"], "SKIPPED")
+        self.assertEqual(rule["weight"], 0)
+        _, result = self.run_text(html="<html><body></body></html>")
+        self.assertEqual(self.rule(result, "no hidden text")["status"], "PASS")
+
+    def test_low_keyword_coverage_warns_without_failing(self):
+        cv = CV.replace("Added indexes", "Added 3 indexes")
+        code, result = self.run_text(cv, html="<html><body></body></html>", jd="Kafka, Terraform, Tableau")
+        self.assertEqual(code, 0)
+        self.assertEqual(len(result["warnings"]), 1)
+        self.assertIn("Low JD keyword coverage", result["warnings"][0])
+        _, result = self.run_text(jd="Python and SQL")
+        self.assertEqual(result["warnings"], [])
+
+    def test_real_name_and_example_project(self):
+        real = CV.replace("Linh Pham", "Alex Tran") + "\ngithub.com/linh/example-service"
+        self.assertEqual(ats.placeholders(real, "Alex Tran - CV"), [])
+        self.assertIn("Alex Tran", ats.placeholders("Alex Tran\nalex@example.com"))
+
+    def test_docx_rejects_text_outside_blocks(self):
+        src = self.tmp / "cv.html"
+        dest = self.tmp / "cv.docx"
+        src.write_text(filled_template().replace("</body>", "<div>Available from February 2027</div></body>"),
+                       encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Available from February 2027"):
+            export_docx.export(str(src), str(dest))
+        self.assertFalse(dest.exists())
 
 
 @unittest.skipUnless(CHROME and shutil.which("pdftotext"), "needs Chrome/Chromium and poppler")

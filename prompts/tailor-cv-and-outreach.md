@@ -76,7 +76,7 @@ Replace the `--keywords` value with the keywords listed in step 3, or omit that 
 
 The script scores contact details, headings, summary length, role order, bullets per recent role, quantified bullets, paragraph blocks, layout, leftover template data, hidden text, file limits, and JD keyword coverage. The CV passes when the score is at least 85 and every required rule (marked `*`) passes: email, phone, standard headings, reverse-chronological roles, layout, no template data, no hidden text, and PDF size and page limits.
 
-Review the other rules too, and fix what can be fixed truthfully. Keyword coverage, including alias-only matches, is for review; missing keywords don't fail the CV by themselves. Add a missing keyword or exact spelling only when it truthfully describes the user's work. If the score stays below 85 or a required rule can't pass without inventing something, stop and explain why. If the script exits with 64, fix the command, file path, or dependency before rerunning. Report the final score with the draft.
+Review the other rules too, and fix what can be fixed truthfully. Keyword coverage, including alias-only matches, is for review; missing keywords don't fail the CV by themselves. If coverage is below 50%, the script prints a warning; report that warning to the user. Add a missing keyword or exact spelling only when it truthfully describes the user's work. If the score stays below 85 or a required rule can't pass without inventing something, stop and explain why. If the script exits with 64, fix the command, file path, or dependency before rerunning. Report the final score with the draft.
 
 ## 5. Write the cover letter
 
