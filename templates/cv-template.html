@@ -14,6 +14,7 @@
     - Bullets are <ul><li>. The bullet glyph is added with li::before so it survives PDF text extraction
       (Chrome's default list marker does not).
     - Summary is 70 words or fewer.
+    - Keep readable spacing for human readers. Two pages are fine; don't shrink the layout to fit one page.
     - Font: Liberation Sans (Arial-metric). It embeds as TrueType, which text extractors read cleanly.
     - Render:
         google-chrome --headless --disable-gpu --no-pdf-header-footer \
@@ -23,7 +24,7 @@
     All content below is fictional placeholder data.
   -->
   <style>
-    @page { size: A4; margin: 14mm 15mm; }
+    @page { size: A4; margin: 17mm; }
 
     * { box-sizing: border-box; }
 
@@ -32,38 +33,39 @@
       padding: 0;
       color: #1a1a1a;
       font-family: "Liberation Sans", Arial, sans-serif;
-      font-size: 10pt;
-      line-height: 1.35;
+      font-size: 11pt;
+      line-height: 1.45;
     }
 
-    h1 { margin: 0 0 2px; font-size: 20pt; color: #14233c; }
-    .headline { margin: 0 0 3px; font-size: 11pt; color: #1f3a5f; }
-    .contact { margin: 0 0 6px; font-size: 9.5pt; color: #333; }
+    h1 { margin: 0 0 3px; font-size: 20pt; color: #14233c; }
+    .headline { margin: 0 0 4px; font-size: 12pt; color: #1f3a5f; }
+    .contact { margin: 0; font-size: 10pt; color: #333; }
     .contact a { color: inherit; text-decoration: none; }
 
     h2 {
       break-after: avoid;
-      margin: 11px 0 4px;
-      padding-bottom: 1px;
+      margin: 16px 0 6px;
+      padding-bottom: 2px;
       border-bottom: 1px solid #9fb3c8;
-      font-size: 11.5pt;
+      font-size: 12pt;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       color: #1f3a5f;
     }
 
-    p { margin: 0 0 3px; }
+    p { margin: 0 0 4px; }
 
     /* Skills: one text line per category, label in bold. */
-    .skills p { margin-bottom: 2px; }
+    .skills p { margin-bottom: 3px; }
 
     /* Role line: "Title, Company | MMM YYYY – Present | City" in normal reading order. */
-    .role { break-after: avoid; margin: 7px 0 1px; font-weight: 700; }
+    .role { break-after: avoid; margin: 10px 0 2px; font-weight: 700; }
+    h2 + .role { margin-top: 0; }
     .role .dates { font-weight: 400; color: #333; }
-    .sub { margin: 3px 0 0; font-weight: 700; color: #333; }
+    .sub { margin: 4px 0 0; font-weight: 700; color: #333; }
 
-    ul { margin: 2px 0 3px; padding-left: 16px; list-style: none; }
-    li { margin: 0 0 2px; break-inside: avoid; }
+    ul { margin: 4px 0 0; padding-left: 18px; list-style: none; }
+    li { margin: 0 0 3px; break-inside: avoid; }
     li::before { content: "\2022\00a0\00a0"; margin-left: -12px; }
   </style>
 </head>

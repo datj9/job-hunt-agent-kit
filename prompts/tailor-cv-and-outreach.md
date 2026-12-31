@@ -36,6 +36,7 @@ Write a short analysis for the user:
 - Pick the base CV in `base-cv/` that best matches the role, and pull content from the user's other CVs when they hold a relevant real detail (for example a phone number, a LinkedIn URL, or a numbered result).
 - Rephrase bullets to use the JD's terminology where it truthfully describes the same work.
 - Trim bullets that don't matter for this role. Keep the CV to one or two pages.
+- Prefer readable spacing for human readers and allow the CV to run to 2 pages. Don't shrink fonts, spacing, or margins to cram it onto one page. Use 10.5–11pt body text with 1.4–1.45 line-height, about 14–16px above each section heading, about 8–10px between roles, 2–3px between bullets, and 16–18mm page margins. If page 2 would hold only a few lines, nudge the spacing within these ranges or move a page break to the start of a role. Check the preview of every page.
 - Don't add anything that isn't in the base CV or confirmed by the user.
 - Save as `applications/<Name>_<Company>_<Role>_CV.html`, using underscores for spaces.
 - Export to PDF with headless Chrome and `--no-pdf-header-footer` (see `docs/setup.md`).
