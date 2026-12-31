@@ -32,7 +32,7 @@ Write a short analysis for the user:
 
 ## 4. Tailor the CV
 
-- Start from `templates/cv-template.html`. It is built to be ATS-safe; keep its structure, CSS, and headings. Use the user's own HTML CV only as a source of content, not of layout.
+- Start from `templates/cv-template.html`. It is built to be ATS-safe; keep its structure, CSS, and headings. Replace all fictional content, including contact details and link targets. Use the user's own HTML CV only as a source of content, not of layout.
 - Pick the base CV in `base-cv/` that best matches the role, and pull content from the user's other CVs when they hold a relevant real detail (for example a phone number, a LinkedIn URL, or a numbered result).
 - Rephrase bullets to use the JD's terminology where it truthfully describes the same work.
 - Trim bullets that don't matter for this role. Keep the CV to one or two pages.
@@ -40,32 +40,43 @@ Write a short analysis for the user:
 - Don't add anything that isn't in the base CV or confirmed by the user.
 - Save as `applications/<Name>_<Company>_<Role>_CV.html`, using underscores for spaces.
 - Export to PDF with headless Chrome and `--no-pdf-header-footer` (see `docs/setup.md`).
+- Only if the application form requires Word, also export an optional `.docx` from the same HTML with `python3 scripts/export_docx.py applications/<Name>_<Company>_<Role>_CV.html`.
 
 ### ATS checklist
 
 Check every item before handing the CV back:
 
-1. **Contact line.** Plain text directly under the name, in this order: `email | phone | LinkedIn | GitHub | city`. Use only contact details that appear in the user's own files. If one is missing everywhere, leave it out and tell the user. Never invent one. Don't put contact details in a header, footer, icon, or image.
-2. **Standard headings.** `Summary`, `Skills`, `Experience`, `Projects`, `Education`. Don't rename them (no "Technical Skills" table title, no "Selected Project").
+1. **Contact line.** Plain text near the top, under the name (and headline, if used), in this order: `email | phone | LinkedIn | GitHub | city`. Write the city only, for example `Ho Chi Minh City`, so the line fits. Email, LinkedIn, and GitHub can be clickable links if the visible text stays the same. Use only contact details that appear in the user's own files. If one is missing everywhere, leave it out and tell the user. Never invent one. Don't put contact details in a header, footer, icon, or image.
+2. **Standard headings.** `Summary`, `Skills`, `Experience`, `Projects`, `Education`. Omit `Projects` if the user has no relevant projects. For Vietnamese CVs, use `Tóm tắt`, `Kỹ năng`, `Kinh nghiệm làm việc`, `Dự án`, and `Học vấn`. Don't rename them (no "Technical Skills" table title, no "Selected Project").
 3. **Summary of 70 words or fewer.** Two to four sentences: role and years, the most relevant work for this JD, and the JD keywords that are true.
-4. **Single column.** No `<table>`, no CSS grid or columns, no flex rows that push dates to the right edge, no floats, no absolutely positioned elements, no `<header>`/`<footer>`, and no `@page` margin boxes that print a running footer or page numbers.
-5. **Role lines.** `Job Title, Company | MMM YYYY – MMM YYYY | City`, with `Present` for a current role, all on one line in reading order. List roles newest first. Don't give dated sub-headings inside a role (for example a project line ending in `Dec 2025 – Present`); a parser can read them as separate jobs and decide the order is wrong.
+4. **Single column.** No `<table>`, no CSS grid or columns, no flex or grid layouts, including inline styles, no floats, no absolutely positioned elements, no `<header>`/`<footer>`, and no `@page` margin boxes that print a running footer or page numbers.
+5. **Role lines.** `Job Title, Company | MMM YYYY – MMM YYYY | City`, with `Present` (or `Hiện tại`) for a current role, all on one line in reading order. List roles newest first. Don't give dated sub-headings inside a role (for example a project line ending in `Dec 2025 – Present`); a parser can read them as separate jobs and decide the order is wrong.
 6. **Bullets.** Achievements go in `<ul><li>`, never in `<p>` paragraphs. Keep the template's `li::before` bullet, because Chrome's default list marker is not written into the PDF text and parsers then see plain lines. Keep each bullet to two lines or fewer.
-7. **3 to 5 bullets for each of the 2 most recent roles.** Older roles can have fewer. If a recent role has more than 5, merge or trim the least relevant ones.
-8. **Quantify with real numbers only.** Aim for at least 40% of experience bullets to contain a real number (a count, volume, team or repo count, version, or similar). Take numbers from the user's existing CVs. Never invent or estimate a number, percentage, or multiplier. If a bullet has no real number behind it, leave it unquantified.
+7. **3 to 5 bullets for each of the 2 most recent roles.** If the CV has only one role, the same applies to that role. Older roles can have fewer. If a recent role has more than 5, merge or trim the least relevant ones.
+8. **Quantify with real numbers only.** Aim for at least 40% of experience bullets to contain a real number (a count, volume, team or repo count, or similar). Digits in technology names and versions, such as `S3`, `K8s`, or `OAuth 2.0`, do not count. Take numbers from the user's existing CVs. Never invent or estimate a number, percentage, or multiplier. If a bullet has no real number behind it, leave it unquantified.
 9. **Skills as text lines.** One line per category, `**Category:** item, item, item`. No skills table.
 10. **Plain characters.** Use the en dash only in date ranges. Avoid arrows (`→`), decorative symbols, and icon fonts. Write "then" or a comma instead of an arrow.
-11. **Keywords.** Mirror the JD's exact keyword spellings where they truthfully describe the user's work (for example `NodeJS`, `ReactJS`, `RESTful APIs`, `JavaScript`). Put the most important ones in the summary, skills, and recent bullets. If the user may have a skill that no CV mentions, ask before adding it. List unsupported JD keywords as gaps.
+11. **Keywords.** Mirror the JD's exact keyword spellings where they truthfully describe the user's work (for example `NodeJS`, `ReactJS`, `RESTful APIs`, `JavaScript`). Put the most important ones in the summary, skills, and recent bullets. If the user may have a skill that no CV mentions, ask before adding it. List unsupported JD keywords as gaps. Keep the list of keywords from step 3 and pass any terms the script may not know with `--keywords`.
+12. **No hidden text.** Don't hide keywords with white or tiny text, `display: none`, or any other invisible styling.
+13. **Headline.** Set the headline under the name to the JD's job title if that title truthfully describes the user. Otherwise use the closest real title. Never change the actual job titles in Experience.
+14. **Acronyms.** For relevant acronyms, write both forms once: `CI/CD (continuous integration and delivery)`, `AWS (Amazon Web Services)`.
+15. **Full employer names and titles.** Write out complete job titles and use the employer's full name, including `Inc.`, `Co.`, `Ltd`, or `LLC`, when the user's files or the user give it. Don't guess a legal suffix or expand an abbreviated title unless you know the full one.
+16. **Document title and template data.** Update `<title>` to `<Name> - <Role> - CV`; Chrome saves it as the PDF's document title. Remove every placeholder from the template, including link targets.
+17. **File limits.** Keep the PDF under 2.5 MB and at most 2 pages.
 
 ### Required check
 
 Render the PDF, then run:
 
 ```bash
-python3 scripts/ats_check.py applications/<Name>_<Company>_<Role>_CV.pdf --jd jobs/<company>.md
+python3 scripts/ats_check.py applications/<Name>_<Company>_<Role>_CV.pdf --jd jobs/<company>.md --keywords "<keyword>,<keyword>"
 ```
 
-The script scores contact details, headings, summary length, role order, bullets per recent role, quantified bullets, paragraph blocks, layout, and JD keyword coverage. Fix every failing rule and rerun until the score is at least 85 and no rule fails. If a rule can't pass without inventing something (for example there are not enough real numbers, or the JD asks for skills the user doesn't have), stop and explain which rule fails and why. Report the final score with the draft.
+Replace the `--keywords` value with the keywords listed in step 3, or omit that option to use only the script's built-in terms.
+
+The script scores contact details, headings, summary length, role order, bullets per recent role, quantified bullets, paragraph blocks, layout, leftover template data, hidden text, file limits, and JD keyword coverage. The CV passes when the score is at least 85 and every required rule (marked `*`) passes: email, phone, standard headings, reverse-chronological roles, layout, no template data, no hidden text, and PDF size and page limits.
+
+Review the other rules too, and fix what can be fixed truthfully. Keyword coverage, including alias-only matches, is for review; missing keywords don't fail the CV by themselves. Add a missing keyword or exact spelling only when it truthfully describes the user's work. If the score stays below 85 or a required rule can't pass without inventing something, stop and explain why. If the script exits with 64, fix the command, file path, or dependency before rerunning. Report the final score with the draft.
 
 ## 5. Write the cover letter
 

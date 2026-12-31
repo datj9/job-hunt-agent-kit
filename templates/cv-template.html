@@ -8,7 +8,8 @@
     ATS-safe CV template.
     - Single column. No tables, no flex/grid rows, no floats, no images, no header/footer.
     - Contact line is plain text right under the name: email | phone | LinkedIn | GitHub | city.
-    - Standard headings: Summary, Skills, Experience, Projects, Education.
+    - Standard headings: Summary, Skills, Experience, Projects, Education. Remove Projects if there are no relevant projects.
+    - Vietnamese headings: Tóm tắt, Kỹ năng, Kinh nghiệm làm việc, Dự án, Học vấn.
     - Dates: "MMM YYYY - MMM YYYY" or "MMM YYYY – Present", written on the same line as the role.
     - Experience lists roles newest first. Each of the 2 most recent roles has 3 to 5 bullets.
     - Bullets are <ul><li>. The bullet glyph is added with li::before so it survives PDF text extraction
@@ -62,7 +63,6 @@
     .role { break-after: avoid; margin: 10px 0 2px; font-weight: 700; }
     h2 + .role { margin-top: 0; }
     .role .dates { font-weight: 400; color: #333; }
-    .sub { margin: 4px 0 0; font-weight: 700; color: #333; }
 
     ul { margin: 4px 0 0; padding-left: 18px; list-style: none; }
     li { margin: 0 0 3px; break-inside: avoid; }
@@ -72,7 +72,7 @@
 <body>
   <h1>Alex Tran</h1>
   <p class="headline">Senior Fullstack Engineer</p>
-  <p class="contact">alex@example.com | +84 00 000 0000 | linkedin.com/in/example | github.com/example | Ho Chi Minh City, Vietnam</p>
+  <p class="contact"><a href="mailto:alex@example.com">alex@example.com</a> | +84 00 000 0000 | <a href="https://linkedin.com/in/example">linkedin.com/in/example</a> | <a href="https://github.com/example">github.com/example</a> | Ho Chi Minh City</p>
 
   <h2>Summary</h2>
   <p>

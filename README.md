@@ -56,6 +56,8 @@ The writing follows the rules in [blader/humanizer](https://github.com/blader/hu
 
 **No fabricated experience.** The agent may reorder, trim, and rephrase what is already in your base CV. It may not add tools, metrics, titles, degrees, or dates that aren't there. If a JD asks for something you lack, it says so in the gap list instead of writing it into the CV.
 
+Before handing back the CV, the agent runs `scripts/ats_check.py` on the PDF. It needs Python 3 and `pdftotext` from poppler; see [`docs/setup.md`](docs/setup.md#check-the-pdf-for-ats-readiness).
+
 Prompt: [`prompts/tailor-cv-and-outreach.md`](prompts/tailor-cv-and-outreach.md)
 
 ### Stage 4: Deduplication and tracking
@@ -87,7 +89,11 @@ job-hunt-agent-kit/
 │   ├── example-jd.md             # Format for jobs/<company>.md
 │   └── applied.example.jsonl
 ├── scripts/
-│   └── check_duplicate.py
+│   ├── ats_check.py              # Check a CV PDF for ATS parsing problems
+│   ├── check_duplicate.py
+│   └── export_docx.py            # Optional Word export
+├── tests/
+│   └── test_ats_check.py
 └── .github/
     └── ISSUE_TEMPLATE/
         └── job-application.md

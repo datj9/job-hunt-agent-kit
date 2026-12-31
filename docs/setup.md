@@ -133,6 +133,48 @@ Name files consistently so they are easy to find later:
 <Name>_<Company>_<Role>_Cover_Letter.pdf
 ```
 
+### Check the PDF for ATS readiness
+
+`scripts/ats_check.py` extracts text from the PDF with `pdftotext`, which comes with poppler. The script itself uses only the Python standard library. If `pdfinfo` (also from poppler) is installed, it reads the page count and document title with it too.
+
+Install poppler:
+
+```bash
+brew install poppler                 # macOS
+sudo apt-get install poppler-utils   # Debian/Ubuntu
+pdftotext -v
+```
+
+Run the check:
+
+```bash
+python3 scripts/ats_check.py applications/cv.pdf --jd jobs/acme-cloud.md
+python3 scripts/ats_check.py applications/cv.pdf --jd jobs/acme-cloud.md --keywords "Tableau,dbt,Cypress"
+python3 scripts/ats_check.py applications/cv.pdf --html applications/cv.html --json
+```
+
+The script also reads the HTML file next to the PDF if one exists. `--keywords` adds comma-separated terms and also works without `--jd`. If no JD keywords are recognized, keyword coverage is marked as not checked and left out of the score.
+
+A CV passes with at least 85/100 and all required rules passing. Exit codes: `0` pass, `1` CV needs fixes, `64` usage or environment error. The unmodified template fails because it contains placeholder data.
+
+### Optional: export to Word
+
+PDF is the default. If an application form requires Word, export the same HTML with:
+
+```bash
+python3 scripts/export_docx.py applications/cv.html
+```
+
+This writes `applications/cv.docx` using only the Python standard library. Open it and check the layout before sending.
+
+### Run the tests
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+The end-to-end tests render the template with Chrome or Chromium and need poppler. Those tests are skipped if the required tools are missing.
+
 ## 6. Record and check applications
 
 `scripts/check_duplicate.py` needs Python 3.8 or newer and no extra packages.
